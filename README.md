@@ -1,61 +1,48 @@
-# Foobar
+# FlightPlanner
 
-Foobar is a Python library for dealing with word pluralization.
+Ever wondered why planes don't just fly in a straight line? FlightPlanner is a Java desktop app that plans a flight route across a map full of mountains, wind and storms. You drag the start and end points, pick how much risk you're OK with, and the app finds a path around the bad weather (or straight through it, if you ask for the fastest route).
 
-## Installation
+🎥 **[Watch the demo video](https://go.screenpal.com/watch/cO6XIgnxSiT)**
 
-LOOK AT VIDEO FOR MORE INFO : https://go.screenpal.com/watch/cO6XIgnxSiT
+## Features
+- **Three route options:**
+  - **Fastest Path** gets there in the least time but doesn't care about danger.
+  - **Safest Path** avoids danger as much as possible, even if the trip gets longer.
+  - **Recommended Path** is the fastest route that stays out of high-danger areas (falling back to the safest route if no such path exists).
+- **Map lenses** that switch what you see on the map:
+  - **Wind:** arrows show direction, and arrow length shows strength.
+  - **Precipitation:** shading shows how heavy the rain or snow is.
+  - **Danger:** combines everything into one color scale, from no shading (no danger) through green, yellow and red up to purple (the most dangerous).
+- **Stats mode:** enter an aircraft model, max speed and cruise speed, then look up any cell's elevation, wind speed, wind direction, temperature, chance of precipitation and weather intensity.
+- **A new world every run:** the app generates the terrain randomly each time you launch it, so no two maps look the same.
 
-Download the zip file, extract it, with terminal execute and launch FlightPlaner.java
+## How to run
+You need [Java](https://adoptium.net/) (JDK 21 or newer, since the code uses `Math.clamp`) installed.
+
+```bash
+git clone https://github.com/XbladeCoding/FlightPlanner.git
+cd FlightPlanner
+javac *.java
+java Main
 ```
 
-## Usage
+From the home screen, pick **Map** to plan a route or **Stats** to look at the data. Click **Home** at any time to go back to the menu.
 
-Launch the app, in it, select “map” mode or “stats”.
-On map mode, users can interact with the path by dragging the start and end locations,
-the program will generate a path between them. The conditions for the path are determined by the selection on the top side.
-“Fastest path” shows a more dangerous path but with a shorter distance. “Safest Path” shows a path that prioritizes safety over length, the recommended path is a combination of both of them.
- Using the top tabs, users can select different lenses: wind, that shows directions and strength by arrows, and their length. The precipitation map shows the hardness of weather conditions,
- lighter blue shows lighter precipitation and therefore more danger, while darker colors indicate higher precipitation. Danger lens shows the danger of weather conditions,
-with no shading at all (clean green/blue), it is no danger at all, while Purple shows the highest combined danger. (Green - yellow - red - purple, lowest to highest).
-By clicking “home” the users can go back to the main menu. After selecting the “Stats” button, the user will be able to input the Aircraft model, maximum speed, cruise (optimal) speed.
-By selecting the start and end coordinates, just like on the map. By putting the coordinates for an individual cell, the program will display elevation, wind speed, wind direction,
-temperature, chance of precipitation, and weather intensity. The calculate button recalculates the data based on the inputted variables. 
+## How it works
+- **Terrain:** `ArrayGen` builds a 64 x 64 elevation map by stacking several layers of random noise (big hills plus smaller bumps), which makes it look surprisingly natural. It then calculates wind from the shape of that terrain.
+- **Weather and danger:** `ArrayGen` also generates precipitation, intensity and temperature for every cell (colder at higher elevations). `Weather` combines them into a danger score, and the danger peaks in two places: around -5°C (icing) and in heavy, warm storms (thunderstorms, basically).
+- **Path finding:** `PathFinder` runs Dijkstra's algorithm over the grid. Mountains above 2000 m count as walls. The "cost" of each step depends on the route option: travel time (adjusted for wind and the plane's speed) for Fastest, and the danger score for Safest.
+- **UI:** `UserInterface` handles everything you see, including the map, the draggable endpoints and the animated buttons (built with Java Swing).
 
-8l;o/'
-
-
-```
-
-## Contributing
-
-Pull requests are welcome. For major changes, please open an issue first
-to discuss what you would like to change.
-
+## Files
+| File | What it does |
+|---|---|
+| `Main.java` | Starts the app |
+| `UserInterface.java` | All the screens and the map |
+| `PathFinder.java` | Route calculation (Dijkstra) |
+| `ArrayGen.java` | Random terrain and wind generation |
+| `Weather.java`, `Wind.java` | Weather data for each cell |
+| `Plane.java`, `Route.java` | Aircraft stats and route data |
 
 ## License
-
-
-MIT License
-
-Copyright (c) 2026 XbladeCoding
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
+[MIT](LICENSE)
